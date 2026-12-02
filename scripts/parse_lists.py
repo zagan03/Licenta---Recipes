@@ -4,12 +4,6 @@ import pandas as pd
 
 
 def parse_r_list(value):
-    """Transforma un text de forma c("a", "b") intr-o lista Python ["a", "b"]."""
-    if pd.isna(value):
-        return []
-    items = re.findall(r'"([^"]+)"', value)
-    return items
-def parse_r_list(value):
     """Transforma c("a", "b") intr-o lista Python ["a", "b"].
     Valorile lipsa si character(0) devin lista goala []."""
     if pd.isna(value):
@@ -17,6 +11,16 @@ def parse_r_list(value):
     items = re.findall(r'"((?:[^"\\]|\\.)*)"', value) # fie un caracter care nu e ghilimea și nu e bara inversa, fie o bara inversa urmata de orice caracter
     return [item.replace('\\"', '"') for item in items]
 
+
+def iso_to_minutes(text):
+    if pd.isna(text):
+        return None
+    minutes = re.search(r"(\d+)M", text)
+    hours = re.search(r"(\d+)H", text)
+    minutes = int(minutes.group(1)) if minutes else 0
+    hours = int(hours.group(1)) if hours else 0
+
+    return hours * 60 + minutes
 
 recipes = pd.read_csv("../data/recipes_subset.csv")
 print("Retete citite:", len(recipes))
@@ -34,6 +38,12 @@ for col in list_cols:
     recipes[col] = (recipes[col]
                     .apply(parse_r_list)
                     .apply(lambda items: json.dumps(items, ensure_ascii=False)))
+
+# Transformam formatul time in total_minutes
+
+recipes['TotalMinutes'] = recipes['TotalTime'].apply(iso_to_minutes)
+recipes = recipes.drop(columns=["TotalTime"])
+
 
 recipes.to_csv("../data/recipes_subset_parsed.csv", index=False)
 print("Salvat:", len(recipes), "retete")
