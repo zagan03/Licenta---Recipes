@@ -34,6 +34,7 @@ print("După pasul 1 (nutriție si portii complete):", len(recipes))
 rated = reviews[reviews['Rating'] > 0]
 counts = rated.groupby('RecipeId').size()
 recipes['n_ratings'] = recipes["RecipeId"].map(counts).fillna(0)
+
 recipes = recipes[recipes['n_ratings'] >= MIN_RATINGS].copy()
 print(f"Dupa pasul 2 (minimum {MIN_RATINGS} ratinguri):", len(recipes))
 

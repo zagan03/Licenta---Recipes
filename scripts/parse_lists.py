@@ -43,7 +43,7 @@ for col in list_cols:
 
 recipes['TotalMinutes'] = recipes['TotalTime'].apply(iso_to_minutes)
 recipes = recipes.drop(columns=["TotalTime"])
-
+recipes['n_ratings'] = recipes['n_ratings'].astype(int)
 
 recipes.to_csv("../data/recipes_subset_parsed.csv", index=False)
 print("Salvat:", len(recipes), "retete")
