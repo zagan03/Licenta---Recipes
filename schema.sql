@@ -1,3 +1,5 @@
+DROP TABLE IF EXISTS app_ratings, app_users, reviews, recipes CASCADE;
+
 CREATE TABLE recipes (
 	recipe_id INTEGER PRIMARY KEY,
 	name text not null,
@@ -48,3 +50,5 @@ create table app_ratings (
 	created_at timestamp default now(),
 	primary key (user_id, recipe_id)
 );
+
+CREATE INDEX idx_reviews_recipe ON reviews(recipe_id);

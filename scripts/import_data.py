@@ -73,7 +73,37 @@ cols = ", ".join(review_cols.values())
 execute_values(cur, f"INSERT INTO reviews ({cols}) VALUES %s", to_rows(reviews), page_size = 1000)
 print("Recenzii inserate:", len(reviews))
 
+
+# MEDIA RATING-URILOR
+
+cur.execute("""
+    UPDATE recipes r
+    SET avg_rating = (
+        SELECT AVG(rv.rating) FROM reviews rv WHERE rv.recipe_id = r.recipe_id
+    )
+""")
+print("avg_rating calculat")
+
+# Calculare SCOR
+'''
+formula: scor = (v/(v+m))·R + (m/(v+m))·C
+v = numarul de rating-uri ale retetei = n_ratings
+R = media retetei = avg_rating
+m = pragul = 16 = mediana
+C = media globala a tuturor rating-urilor = SELECT avg(rating) from reviews'''
+
+cur.execute("""
+UPDATE recipes r
+set weighted_score = ( (r.n_ratings / (r.n_ratings + 16.0)) * r.avg_rating + (16.0 / (r.n_ratings + 16.0)) * (select avg(rating) from reviews))  
+""")
+print("weighted_score calculat")
+
 conn.commit()
 cur.close()
 conn.close()
 print("Datele au fost mutate in baza de date Postgre!")
+
+
+'''
+SELECT AVG(rating) FROM reviews;
+valoarea lui C = 4.6965351706870285'''
