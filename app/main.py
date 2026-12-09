@@ -16,7 +16,7 @@ def health():
     return {"recipes_number" : recipes_number}
 
 @app.get('/api/recipes')
-def list_recipes(q: str = None, page: int = 1):
+def list_recipes(q: str = None, page: int = 1, max_calories: float = None, min_protein: float = None):
     conn = get_connection()
     cur = conn.cursor(cursor_factory=RealDictCursor)
     cols = ['recipe_id', 'name', 'n_ratings', 'images', 'total_minutes', 'recipe_category', 'calories',
@@ -30,6 +30,14 @@ def list_recipes(q: str = None, page: int = 1):
         for word in q.split():
             conditions.append("name ILIKE %s")
             params.append(f"%{word}%")
+    # Filter de max_calories si min_protein
+    if max_calories is not None:
+        conditions.append(f"calories <= %s")
+        params.append(max_calories)
+    if min_protein is not None:
+        conditions.append(f"protein_content >= %s")
+        params.append(min_protein)
+
 
     # WHERE doar daca exista conditii
     where = ""
@@ -47,3 +55,4 @@ def list_recipes(q: str = None, page: int = 1):
     cur.close()
     conn.close()
     return {"recipes": recipes}
+
