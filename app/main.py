@@ -7,6 +7,7 @@ from fastapi import HTTPException
 app = FastAPI()
 PAGE_LIMIT = 20
 RECIPE_NUMBER = 15142
+DEMO_USER_ID = 1
 
 @app.get('/api/health')
 def health():
@@ -87,3 +88,20 @@ def get_recipe(recipe_id: int):
     if result is None:
         raise HTTPException(status_code=404, detail="Recipe not found")
     return {"recipe": result}
+
+@app.get("/api/profile")
+def show_profile():
+    conn = get_connection()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+
+    cur.execute(
+        "SELECT * FROM app_users WHERE user_id = %s" ,
+        (DEMO_USER_ID, )
+    )
+    result = cur.fetchone()
+
+    cur.close()
+    conn.close()
+    if result is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return {"profile": result}
