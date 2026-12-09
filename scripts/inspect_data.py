@@ -48,7 +48,7 @@ print(reviews["Rating"].value_counts().sort_index())
 7. Rating-urile de 0 
 
 La punctul 5: „dacă lipsește numărul de porții, eliminăm rețeta“ e o regulă bună, dar verificăm
- întâi pe date dacă la rețetele fără porții caloriile arată diferit (de exemplu sunt mult mai 
+ întâi pe date dacă la rețetele fără porții caloriile arată difeferit (de exemplu sunt mult mai 
  mari, pentru că ar fi pe toată rețeta).
 '''
 

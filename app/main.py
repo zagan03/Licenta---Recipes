@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 from app.db import get_connection
+from psycopg2.extras import RealDictCursor
+
 app = FastAPI()
+PAGE_LIMIT = 20
 
 @app.get('/api/health')
 def health():
@@ -12,4 +15,35 @@ def health():
     conn.close()
     return {"recipes_number" : recipes_number}
 
+@app.get('/api/recipes')
+def list_recipes(q: str = None, page: int = 1):
+    conn = get_connection()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cols = ['recipe_id', 'name', 'n_ratings', 'images', 'total_minutes', 'recipe_category', 'calories',
+            'protein_content', 'recipe_servings', 'weighted_score', 'avg_rating']
 
+    conditions = []   # bucatile de SQL pentru WHERE, ex: "name ILIKE %s"
+    params = []       # valorile pentru %s, in aceeasi ordine
+
+    # Cautare dupa nume: fiecare cuvant trebuie sa apara in nume, in orice ordine
+    if q:
+        for word in q.split():
+            conditions.append("name ILIKE %s")
+            params.append(f"%{word}%")
+
+    # WHERE doar daca exista conditii
+    where = ""
+    if conditions:
+        where = "WHERE " + " AND ".join(conditions)
+
+    cur.execute(
+        f"SELECT {', '.join(cols)} FROM recipes {where} "
+        f"ORDER BY weighted_score DESC, recipe_id "
+        f"LIMIT %s OFFSET %s",
+        params + [PAGE_LIMIT, PAGE_LIMIT * (page - 1)]
+    )
+
+    recipes = cur.fetchall()
+    cur.close()
+    conn.close()
+    return {"recipes": recipes}
