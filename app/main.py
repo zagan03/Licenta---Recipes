@@ -1,9 +1,12 @@
 from fastapi import FastAPI
 from app.db import get_connection
 from psycopg2.extras import RealDictCursor
+from fastapi import HTTPException
+
 
 app = FastAPI()
 PAGE_LIMIT = 20
+RECIPE_NUMBER = 15142
 
 @app.get('/api/health')
 def health():
@@ -46,9 +49,6 @@ def list_recipes(q: str = None, page: int = 1, max_calories: float = None, min_p
                 conditions.append("NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(recipe_ingredient_parts) AS ing WHERE ing ilike %s)")
                 params.append(f"%{ingredient}%")
 
-
-
-
     # WHERE doar daca exista conditii
     where = ""
     if conditions:
@@ -66,3 +66,24 @@ def list_recipes(q: str = None, page: int = 1, max_calories: float = None, min_p
     conn.close()
     return {"recipes": recipes}
 
+@app.get("/api/recipes/{recipe_id}")
+def get_recipe(recipe_id: int):
+    conn = get_connection()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+
+
+    detail_cols = ['recipe_id', 'name', 'description', 'images', 'recipe_category', 'keywords',
+                   'recipe_ingredient_parts', 'recipe_instructions', 'total_minutes', 'recipe_servings',
+                   'calories', 'fat_content', 'saturated_fat_content', 'cholesterol_content',
+                   'sodium_content', 'carbohydrate_content', 'fiber_content', 'sugar_content',
+                   'protein_content', 'n_ratings', 'avg_rating', 'date_published']
+
+    cur.execute(
+        f"SELECT {', '.join(detail_cols)} FROM recipes WHERE recipe_id = %s "
+    , (recipe_id,))
+    result = cur.fetchone()
+    cur.close()
+    conn.close()
+    if result is None:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    return {"recipe": result}
