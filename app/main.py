@@ -1,13 +1,30 @@
 from fastapi import FastAPI
+from psycopg.errors import ForeignKeyViolation
+
 from app.db import get_connection
 from psycopg2.extras import RealDictCursor
 from fastapi import HTTPException
-
+from pydantic import BaseModel, Field
+import json
+from psycopg2.errors import ForeignKeyViolation
 
 app = FastAPI()
 PAGE_LIMIT = 20
-RECIPE_NUMBER = 15142
 DEMO_USER_ID = 1
+
+class ProfileUpdate(BaseModel):
+    name: str
+    excluded_ingredients: list[str] = []
+    max_calories_per_serving: int | None = Field(default=None, ge=0) # optional
+    min_protein_per_serving: int | None = Field(default=None, ge=0) # optional
+    goal: str | None = None # optional
+
+class RatingUpdate(BaseModel):
+    rating: int = Field(ge = 1, le = 5)
+
+
+
+
 
 @app.get('/api/health')
 def health():
@@ -105,3 +122,34 @@ def show_profile():
     if result is None:
         raise HTTPException(status_code=404, detail="User not found")
     return {"profile": result}
+
+@app.put("/api/profile")
+def update_profile(data: ProfileUpdate):
+    conn = get_connection()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute(f"UPDATE app_users set name = %s, excluded_ingredients = %s, max_calories_per_serving = %s, min_protein_per_serving = %s, goal = %s WHERE user_id = %s",
+                (data.name, json.dumps(data.excluded_ingredients), data.max_calories_per_serving, data.min_protein_per_serving, data.goal, DEMO_USER_ID))
+    updated_rows = cur.rowcount
+    conn.commit()
+    cur.close()
+    conn.close()
+    if updated_rows == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    return {"message": "Profilul a fost updatat!"}
+
+@app.put("/api/recipes/{recipe_id}/rating")
+def update_rating(recipe_id: int, data: RatingUpdate):
+    conn = get_connection()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        cur.execute("INSERT INTO app_ratings (user_id, recipe_id, rating) VALUES (%s, %s, %s) ON CONFLICT (user_id, recipe_id) DO UPDATE SET rating = EXCLUDED.rating",
+                    (DEMO_USER_ID, recipe_id, data.rating))
+        conn.commit()
+    except ForeignKeyViolation:
+        conn.rollback()
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    finally:
+        cur.close()
+        conn.close()
+
+    return {"message": "Rating-ul a fost trimis!"}
