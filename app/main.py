@@ -11,6 +11,7 @@ from psycopg2.errors import ForeignKeyViolation
 app = FastAPI()
 PAGE_LIMIT = 20
 DEMO_USER_ID = 1
+RECIPE_LIMIT_RECOMMENDATION = 10
 
 class ProfileUpdate(BaseModel):
     name: str
@@ -153,3 +154,51 @@ def update_rating(recipe_id: int, data: RatingUpdate):
         conn.close()
 
     return {"message": "Rating-ul a fost trimis!"}
+
+@app.get("/api/recommendations")
+def recommendations():
+    conn = get_connection()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute(
+        "SELECT * FROM app_users WHERE user_id = %s",
+        (DEMO_USER_ID,)
+    )
+    profile = cur.fetchone()
+    if profile is None:
+        cur.close()
+        conn.close()
+        raise HTTPException(status_code=404, detail="User not found")
+
+    conditions = []
+    params = []
+    if profile["max_calories_per_serving"] is not None:
+        conditions.append("calories <= %s")
+        params.append(profile["max_calories_per_serving"])
+    if profile["min_protein_per_serving"] is not None:
+        conditions.append("protein_content >= %s")
+        params.append(profile["min_protein_per_serving"])
+    if profile["excluded_ingredients"] is not None:
+        for ingredient in profile["excluded_ingredients"]:
+            conditions.append(
+                "NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(recipe_ingredient_parts) AS ing WHERE ing ILIKE %s)")
+            params.append(f"%{ingredient}%")
+    # eliminam retetele care au fost deja reviewed
+    conditions.append(
+        "NOT EXISTS (SELECT 1 FROM app_ratings ar WHERE ar.user_id = %s AND ar.recipe_id = r.recipe_id ) "
+    )
+    params.append(DEMO_USER_ID)
+
+    where = "WHERE " + " AND ".join(conditions)
+    cols = ['recipe_id', 'name', 'n_ratings', 'images', 'total_minutes', 'recipe_category', 'calories',
+            'protein_content', 'recipe_servings', 'weighted_score', 'avg_rating']
+    cur.execute(
+        f"SELECT {', '.join(cols)} FROM recipes r {where} "
+        f"ORDER BY r.weighted_score DESC, r.recipe_id "
+        f"LIMIT %s",
+        params + [RECIPE_LIMIT_RECOMMENDATION]
+    )
+
+    top_recipes = cur.fetchall()
+    cur.close()
+    conn.close()
+    return {"recipes": top_recipes}
