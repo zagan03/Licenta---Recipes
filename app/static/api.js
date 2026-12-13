@@ -26,3 +26,32 @@ async function setRating(recipeId, rating) {
         throw new Error("Eroare la API: " + response.status);
     }
 }
+
+async function getRecommendations() {
+    const response = await fetch("/api/recommendations");
+    if (!response.ok) {
+        throw new Error("Eroare la API: " + response.status);
+    }
+    const data = await response.json();
+    return data.recipes;
+}
+
+async function getProfile() {
+    const response = await fetch("/api/profile");
+    if (!response.ok) {
+        throw new Error("Eroare la API: " + response.status);
+    }
+    const data = await response.json();
+    return data.profile;
+}
+
+async function updateProfile(profile) {
+     const response = await fetch("/api/profile", {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(profile),
+    });
+    if (!response.ok) {
+        throw new Error("Eroare la API: " + response.status);
+    }
+}
