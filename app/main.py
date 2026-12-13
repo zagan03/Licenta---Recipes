@@ -1,5 +1,4 @@
 from fastapi import FastAPI
-from psycopg.errors import ForeignKeyViolation
 
 from app.db import get_connection
 from psycopg2.extras import RealDictCursor
