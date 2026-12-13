@@ -1,4 +1,15 @@
+# mediul virtual
+.venv/
 venv/
+
+# PyCharm
 .idea/
+
+# fisiere generate de Python
+__pycache__/
+
+# datele (prea mari pentru GitHub)
 data/
+
+# parola bazei de date
 .env
