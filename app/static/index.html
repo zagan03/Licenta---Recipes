@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retete</title>
+  <!-- Tailwind prin CDN: clasele de stil (bg-white, p-4 etc.) vin de aici -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- Bara de navigare, comuna pentru toate paginile -->
+  <nav class="bg-white shadow mb-6">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex gap-6">
+      <a href="/" class="font-semibold text-green-700">Retete</a>
+      <a href="/recommendations.html" class="text-gray-700 hover:text-green-700">Recomandari</a>
+      <a href="/profile.html" class="text-gray-700 hover:text-green-700">Profil</a>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4">
+
+    <!-- Formularul de cautare si filtre -->
+    <form id="search-form" class="bg-white p-4 rounded shadow mb-6 grid grid-cols-1 md:grid-cols-5 gap-3">
+      <input id="q" type="text" placeholder="Cauta dupa nume" class="border rounded px-3 py-2">
+      <input id="max-calories" type="number" placeholder="Max kcal / portie" class="border rounded px-3 py-2">
+      <input id="min-protein" type="number" placeholder="Min proteine (g)" class="border rounded px-3 py-2">
+      <input id="exclude" type="text" placeholder="Exclude: garlic, onion" class="border rounded px-3 py-2">
+      <button type="submit" class="bg-green-600 text-white rounded px-4 py-2 hover:bg-green-700">Cauta</button>
+    </form>
+
+    <!-- Aici deseneaza JavaScript-ul cardurile -->
+    <div id="recipes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    <!-- Paginare -->
+    <div class="flex justify-center items-center gap-4 my-8">
+      <button id="prev-page" class="bg-white border rounded px-4 py-2">Inapoi</button>
+      <span id="page-number">Pagina 1</span>
+      <button id="next-page" class="bg-white border rounded px-4 py-2">Inainte</button>
+    </div>
+
+  </main>
+
+  <!-- Ordinea conteaza: intai functiile, apoi codul paginii care le foloseste -->
+  <script src="api.js"></script>
+  <script src="render.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>

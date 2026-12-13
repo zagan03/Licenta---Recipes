@@ -7,11 +7,14 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field
 import json
 from psycopg2.errors import ForeignKeyViolation
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 app = FastAPI()
 PAGE_LIMIT = 20
 DEMO_USER_ID = 1
 RECIPE_LIMIT_RECOMMENDATION = 10
+
 
 class ProfileUpdate(BaseModel):
     name: str
@@ -202,3 +205,11 @@ def recommendations():
     cur.close()
     conn.close()
     return {"recipes": top_recipes}
+
+
+app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent / "static", html=True), name="static")
+"""
+mount("/", ...) = „orice adresa care nu e un endpoint /api/... cauta un fisier in folder”;
+html=True = la adresa "/" serveste automat index.html.
+Pus la final, prinde doar ce nu s-a potrivit cu niciun endpoint.
+"""
