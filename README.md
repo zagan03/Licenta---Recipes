@@ -17,7 +17,7 @@ Aceasta versiune este **POC-ul** (proof of concept): aplicatia de baza si un bas
 **Pagina de retete.** Retetele sunt ordonate dupa scorul ponderat.
 ![Pagina de retete](docs/screenshots/01-retete.png)
 
-**Cautare cu filtre.** Cautare dupa "chicken", maxim 500 kcal pe portie, fara usturoi.
+**Cautare cu filtre.** Cautare dupa "chicken", maxim 500 kcal si minim 40 g proteine pe portie, fara usturoi, ceapa si ciuperci.
 ![Cautare cu filtre](docs/screenshots/02-cautare-filtre.png)
 
 **Rating.** Nota se da direct pe card si se salveaza in baza de date.
