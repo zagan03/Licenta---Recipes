@@ -11,6 +11,16 @@ Aceasta versiune este **POC-ul** (proof of concept): aplicatia de baza si un bas
 - **Recomandari:** top 10 retete dupa scorul ponderat, filtrate dupa profil, fara retetele deja notate.
 - **Rating:** 1-5 stele direct pe cardul retetei, salvat in baza de date.
  
+
+## Capturi de ecran
+
+![Pagina de retete](docs/screenshots/01-retete.png)
+![Cautare cu filtre](docs/screenshots/02-cautare-filtre.png)
+![Rating pe card](docs/screenshots/03-rating.png)
+![Profil](docs/screenshots/04-profil.png)
+![Recomandari](docs/screenshots/05-recomandari.png)
+![Documentatia API](docs/screenshots/06-api-docs.png)
+
 ## Tehnologii
  
 - **Date:** Python, pandas
